@@ -1,0 +1,68 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="App vie">
+<link rel="apple-touch-icon" href="icon.png"><title>App vie</title>
+<style>
+:root{--bg:#e9e4d4;--card:#f6f2e6;--ink:#2e2a22;--acc:#8a3b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Iowan Old Style",Palatino,Georgia,serif;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 90px);max-width:520px;margin-inline:auto}
+h1{font:400 34px/1.1 Didot,"Bodoni 72",Georgia,serif;margin:0;text-transform:capitalize}
+h2{font-size:21px;font-weight:400;margin:26px 0 8px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--ink);border-radius:3px;padding:8px 12px;min-height:42px}
+input{background:var(--card);border:1px solid #8886;border-radius:3px;padding:8px;width:100%}
+.row{display:flex;gap:10px;align-items:center}.row>.g{flex:1;min-width:0}
+.sheet{background:var(--card);border:3px double var(--ink);padding:4px 14px;margin-top:16px}
+.hab{padding:11px 0;border-bottom:1px dotted var(--ink)}.hab:last-child{border:0}
+.stamp{width:44px;height:44px;border-radius:50%;border:1.5px dashed var(--ink);flex:none;padding:0}
+.done .stamp{border:3px double var(--acc);color:var(--acc);transform:rotate(-12deg)}
+small{opacity:.75;display:block}.num{width:92px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ink);display:flex;justify-content:center;gap:12px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px)}
+nav button{border:0;flex:1;max-width:180px}nav button[aria-current]{color:var(--acc);border-bottom:2px solid var(--acc)}
+</style></head><body><main id="app"></main>
+<nav><button data-v="day">Aujourd’hui</button><button data-v="set">Réglages</button></nav>
+<script>
+const KEY='appvie-v1',themes={Papier:['#e9e4d4','#f6f2e6','#2e2a22','#8a3b2b'],Herbier:['#d5dac8','#eceee0','#263024','#6b5a1e'],Encre:['#1f2430','#2a3040','#e8dfc8','#d9a05b']};
+const habit=(name,target=0)=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,target});
+const fresh=()=>({habits:[habit('Manger 80 % d’aliments sains'),habit('Manger paléo à 80 %'),habit('Faire une séance de sport'),habit('Marcher au moins 8000 pas',8000),habit('Aucun produit transformé'),habit('Faire un cours d’anglais'),habit('Prendre soin de sa peau')],log:{},colors:themes.Papier.slice(),backup:0});
+let S=fresh(),view='day',off=0,locked=false;
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){locked=true}
+const $=document.getElementById('app');
+const save=()=>{if(locked)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Enregistrement impossible sur cet appareil.')}};
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const val=(h,d)=>(S.log[key(d)]||{})[h.id]||0;
+const ok=(h,d)=>val(h,d)>=(h.target||1);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function streak(h){let n=0,i=ok(h,day(0))?0:-1;while(ok(h,day(i))){n++;i--}return n}
+function month(h,d){let n=0;for(let i=1;i<=d.getDate();i++)if(ok(h,new Date(d.getFullYear(),d.getMonth(),i)))n++;return Math.round(100*n/d.getDate())}
+function colors(){['bg','card','ink','acc'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,S.colors[i]))}
+function render(){colors();document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===view));
+if(view==='day'){const d=day(off),done=S.habits.filter(h=>ok(h,d)).length;
+$.innerHTML=`<div class="row"><button data-a="prev" aria-label="Jour précédent">‹</button><div class="g" style="text-align:center"><h1>${d.toLocaleDateString('fr-FR',{weekday:'long'})}</h1>${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div><button data-a="next" aria-label="Jour suivant" ${off?'':'disabled style="opacity:.3"'}>›</button></div>
+<p style="text-align:center">${done} sur ${S.habits.length} objectifs atteints</p>
+${Date.now()-S.backup>6048e5&&Object.keys(S.log).length?'<p><button data-a="exp">Sauvegarder mes données</button></p>':''}
+<div class="sheet">${S.habits.map(h=>`<div class="hab row ${ok(h,d)?'done':''}"><div class="g">${esc(h.name)}<small>Série : ${streak(h)} j, mois : ${month(h,d)} %</small></div>${h.target?`<input class="num" type="number" inputmode="numeric" min="0" data-n="${h.id}" value="${val(h,d)||''}" placeholder="${h.target}" aria-label="Valeur du jour">`:''}<button class="stamp" data-t="${h.id}" aria-label="Valider ${esc(h.name)}" aria-pressed="${ok(h,d)}">${ok(h,d)?'✓':''}</button></div>`).join('')||'<p>Ajoutez votre premier objectif ci-dessous.</p>'}</div>
+<h2>Nouvel objectif</h2><input id="nn" placeholder="Nom, par exemple : boire de l’eau"><div class="row" style="margin-top:8px"><input id="nt" class="g" type="number" inputmode="numeric" min="0" placeholder="Cible chiffrée (facultatif)"><button data-a="add">Ajouter</button></div>`}
+else $.innerHTML=`<h1>Réglages</h1><h2>Ambiance</h2><div class="row">${Object.keys(themes).map(t=>`<button class="g" data-th="${t}">${t}</button>`).join('')}</div>
+<h2>Couleurs</h2>${['Fond','Feuille','Texte','Accent'].map((l,i)=>`<label class="row"><span class="g">${l}</span><input type="color" data-c="${i}" value="${S.colors[i]}" style="width:70px;height:40px"></label>`).join('')}
+<h2>Sauvegarde</h2><p>Enregistrez le fichier dans iCloud Drive.</p><button data-a="exp">Exporter mes données</button><p>Importer une sauvegarde :<input type="file" id="imp" accept=".json,application/json"></p>
+<h2>Mes objectifs</h2>${S.habits.map(h=>`<div class="row hab"><span class="g">${esc(h.name)}</span><button data-d="${h.id}">Supprimer</button></div>`).join('')}`}
+function set(id,v){const k=key(day(off));(S.log[k]=S.log[k]||{})[id]=v;save();render()}
+async function exp(){const f=new File([JSON.stringify(S)],'app-vie-'+key(day(0))+'.json',{type:'application/json'});
+try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}S.backup=Date.now();save();render()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{a,t,d,th,v}=b.dataset;
+if(v){view=v;off=0;render()}else if(a==='prev'){off--;render()}else if(a==='next'){off++;render()}else if(a==='exp')exp();
+else if(a==='add'){const n=nn.value.trim();if(n){S.habits.push(habit(n,Math.max(0,+nt.value||0)));save();render()}}
+else if(t){const h=S.habits.find(x=>x.id===t);set(t,ok(h,day(off))?0:h.target||1)}
+else if(th){S.colors=themes[th].slice();save();render()}
+else if(d&&confirm('Supprimer cet objectif ?')){S.habits=S.habits.filter(x=>x.id!==d);save();render()}});
+document.addEventListener('change',async e=>{const x=e.target;if(x.dataset.n)set(x.dataset.n,Math.max(0,+x.value||0));
+else if(x.dataset.c){S.colors[x.dataset.c]=x.value;save();colors()}
+else if(x.id==='imp'){try{const j=JSON.parse(await x.files[0].text());
+if(!Array.isArray(j.habits)||!j.log||!Array.isArray(j.colors)||!j.habits.every(h=>/^[a-z0-9]+$/.test(h.id))||!j.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw 0;
+if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){S=j;locked=false;save();render()}}catch(err){alert('Ce fichier n’est pas une sauvegarde App vie.')}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+save();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
