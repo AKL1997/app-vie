@@ -322,4 +322,54 @@ else if(w==='saved'){S.plans.find(p=>p.id===i).saved=N('s'+i)}
 else if(w==='pdel'){if(confirm('Supprimer cet objectif ?'))S.plans=S.plans.filter(p=>p.id!==i)}
 save();render()});
 render();
+</script><script>
+const HALF='M150 56H140L139 66C128 74 112 74 102 80C86 84 80 96 80 112C76 130 70 142 70 156C66 172 58 188 58 204C54 212 56 226 64 228C72 228 74 214 74 208C82 192 90 176 92 160C98 148 100 136 102 128C108 146 116 164 118 178C112 194 108 204 110 222C106 248 112 270 120 284C114 298 112 316 120 340L124 356C116 364 116 370 126 370L142 368L140 352C142 330 148 312 142 290C146 276 146 250 148 222L150 216Z';
+const DELT=['Épaules','M112 79Q88 80 83 98Q80 114 86 122Q98 112 104 98Q110 88 122 82Z','M108 82Q92 92 87 116M114 83Q100 94 92 112M100 81Q86 92 84 108'];
+const FORE=['','M78 156Q90 164 91 160Q86 184 72 206L62 203Q64 184 72 166Z','M80 162Q70 182 66 202M87 164Q78 186 70 204'];
+const FRONT=[['','M140 58Q143 70 149 78L147 62Z',''],['Dos','M139 66Q128 74 112 77L140 79Z',''],DELT,
+['Pectoraux','M149 82Q128 78 114 86Q102 100 104 112Q118 130 149 120Z','M147 86Q126 86 110 96M147 94Q126 96 106 106M147 102Q128 106 108 114M147 110Q132 116 116 120'],
+['Biceps','M85 122Q98 112 102 118Q104 138 92 156Q80 160 78 148Q78 134 85 122Z','M95 119Q84 136 84 153M100 123Q95 140 88 155'],FORE,
+['Abdos','M137 124L149 123V138H136ZM136 141H149V155H135ZM135 158H149V173H136ZM137 176H149V202Q139 192 137 176Z',''],
+['Abdos','M106 116Q118 126 134 126L133 178Q134 188 141 198Q126 192 119 178Q116 150 106 116Z','M109 126L132 142M112 140L132 156M116 154L132 170M120 168L134 186M108 118L122 122M110 124L126 132'],
+['Quadriceps','M112 204Q122 198 134 208Q146 228 146 248Q146 270 138 282Q130 290 122 282Q108 258 110 230Z','M120 206Q128 242 132 283M113 214Q112 250 123 278M143 238Q141 262 134 270M128 206Q141 234 139 262M116 210Q120 246 128 270'],
+['','M135 204L149 218Q148 242 145 254Q143 228 135 204Z','M139 210Q146 228 145 246'],
+['Mollets','M120 292Q130 298 141 292Q146 312 136 336L132 354H126Q122 328 117 314Q115 302 120 292Z','M123 298Q128 322 128 350M136 298Q139 312 131 338M119 302Q122 316 126 326']];
+const BACK=[['Dos','M150 58L140 60Q134 74 110 80L132 92L150 132Z','M148 66L120 80M148 80L126 88M148 94L134 93M148 108L139 101'],DELT,
+['Dos','M106 102L132 94L148 136L146 166Q132 172 120 164Q116 134 106 102Z','M108 106L146 152M112 124L144 162M117 144L136 164M118 100L146 140M128 98L146 124'],
+['Triceps','M85 121Q96 110 102 117Q104 137 92 156Q80 158 78 148Q78 133 85 121Z','M97 116Q86 130 85 152M100 124Q98 142 88 155M92 122Q88 134 90 146'],FORE,
+['Dos','M138 168L148 170V196L141 190Z','M141 172L147 192'],
+['Fessiers','M116 188Q134 180 149 198V222Q134 236 114 224Q108 204 116 188Z','M119 192Q138 200 148 216M113 202Q130 210 143 228M128 186Q143 192 149 206M112 214Q122 222 130 231'],
+['Ischios','M114 230Q130 240 147 228Q148 256 138 284H122Q108 258 114 230Z','M130 240V282M120 235Q118 260 126 282M141 233Q142 258 134 282M124 238Q130 256 130 270'],
+['Mollets','M121 290Q132 284 141 292Q148 312 138 328Q133 316 131 328Q118 322 116 308Q116 298 121 290Z','M124 295Q121 310 127 322M137 295Q143 308 137 322M131 290V322M127 328L129 354M136 328L132 354']];
+function anatomy(list,color){const half=`<path d="${HALF}" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>${list.map(([g,d,f])=>{const[c,o]=color(g);return`<path d="${d}" fill="${c}" fill-opacity="${o}" stroke="var(--ink)" stroke-width=".9"/><path d="${f}" fill="none" stroke="var(--ink)" stroke-width=".5" opacity=".6"/>`}).join('')}`;
+return`<g stroke-linejoin="round" stroke-linecap="round">${half}<g transform="matrix(-1 0 0 1 300 0)">${half}</g><path d="M150 8C136 8 131 18 132 32Q132 46 141 55Q150 62 159 55Q168 46 168 32C169 18 164 8 150 8ZM132 30q-5 0-2 10l3 2M168 30q5 0 2 10l-3 2" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/></g>`}
+Object.assign(SPOT,{neck:[137,163,66,1],chest:[103,197,106,1],arm:[76,105,137,0],waist:[117,183,164,1],hips:[111,189,198,1],thigh:[109,147,246,0],calf:[115,145,310,0]});
+mmap=names=>{const a=names.map(muscles),P=a.map(m=>m[0]),Q=a.flatMap(m=>m.slice(1));
+const col=g=>P.includes(g)?['var(--acc)',.95]:Q.includes(g)?['#d9a22e',.85]:['var(--ink)',.08];
+return`<svg viewBox="40 0 440 376" width="100%" role="img" aria-label="Muscles travaillés, de face et de dos">${anatomy(FRONT,col)}<g transform="translate(220 0)">${anatomy(BACK,col)}</g></svg><small>Couleur d’accent : ${[...new Set(P)].join(', ')} (principaux). Ocre : secondaires.</small>`};
+// Noms des séances selon le type
+const seen={};PROG.forEach(p=>{const m=p.x.map(x=>muscles(x[0])[0]),n=g=>m.filter(v=>g.includes(v)).length,legs=n(['Quadriceps','Ischios','Fessiers','Mollets']);
+let t='Full body';if(p.k==='Half body')t=legs>m.length/2?'Bas du corps':'Haut du corps';if(p.k==='PPL')t=legs>m.length/2?'Legs':n(['Dos','Biceps'])>n(['Pectoraux','Triceps'])?'Pull':'Push';
+seen[t]=(seen[t]||0)+1;p.n=t;p.l=seen[t]});
+PROG.forEach(p=>{if(seen[p.n]>1)p.n+=' '+'ABCDEF'[p.l-1]});
+// Objectif de poids dans l'onglet Corps
+const AIM={up:'Prise de masse maigre',down:'Perte de poids',keep:'Maintien'};
+const old=S.plans.find(p=>p.t==='w');if(!S.aim&&old)S.aim={t:'down',q:old.q,m:old.m,from:old.from,d:old.d};
+let pick=S.aim?.t||'keep';
+function aimCard(){const n=need(),a=S.aim;let st='';
+if(a){const w=+S.body.filter(b=>b.w).at(-1)?.w||a.from,months=Math.max(0,(Date.now()-at(a.d))/2629800000),sign=a.t==='up'?1:-1;
+if(a.t==='keep')st=`<p>${AIM.keep} autour de ${a.from} kg. Écart actuel : ${(w-a.from).toFixed(1)} kg. ${Math.abs(w-a.from)<=1?'Vous êtes sur la bonne voie ✓':'Ajustez légèrement vos calories.'}</p>`;
+else{const done=(w-a.from)*sign,exp=a.q*Math.min(1,months/a.m),fast=a.q/(a.m*4.35)>a.from*(a.t==='up'?.005:.01);
+st=`<p>${AIM[a.t]} : ${done.toFixed(1)} sur ${a.q} kg. ${fast?'Rythme très rapide : allongez la durée.':months<.25?'Trop tôt pour juger.':done>=exp*.8?'Vous êtes sur la bonne voie ✓':done>0?'En retard : il faudrait environ '+Math.ceil(a.q*months/done)+' mois à ce rythme.':'En retard : revoyez vos calories ou la durée.'}</p>${[...Array(a.m)].map((_,i)=>{const d=at(a.d);d.setDate(1);d.setMonth(d.getMonth()+i);return`<small>${d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})} : ${(a.from+sign*a.q*(i+1)/a.m).toFixed(1)} kg</small>`}).join('')}`}}
+return`<div class="sheet"><h2>Mon objectif</h2><div class="tabs">${Object.entries(AIM).map(([k,l])=>`<button data-q="${k}" class="${k===pick?'on':''}">${l}${n?' · '+(k==='keep'?n.m:n[k])+' kcal':''}</button>`).join('')}</div>${pick==='keep'?'':inp('aq','Nombre de kg','number')+inp('am','Durée en mois','number')}<button data-q="ok">Valider l’objectif</button>${st}${n?'':'<small>Complétez votre profil dans Réglages pour voir les calories.</small>'}</div>`}
+const body5=views.body;views.body=()=>body5().replace(FIG,anatomy(FRONT,g=>['var(--acc)',g?.35:.15])).replace(needs(),aimCard());
+views.goals=goals3;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q;
+if(q!=='ok'){pick=q;return render()}
+const n=need(),from=n?.w||+S.body.filter(x=>x.w).at(-1)?.w,kg=pick==='keep'?0:N('aq'),m=pick==='keep'?1:Math.round(N('am'));
+if(!from)return alert('Ajoutez d’abord une pesée.');if(pick!=='keep'&&(kg<=0||m<1||m>36))return alert('Indiquez les kg et une durée de 1 à 36 mois.');
+S.aim={t:pick,q:kg,m,from,d:iso(new Date())};
+if(n){const k=pick==='keep'?n.m:n[pick],p=Math.round(n.w*1.8),f=Math.round(k*.28/9);Object.assign(S.goals,{k,p,f,c:Math.round((k-4*p-9*f)/4)})}
+save();render()});
+render();
 </script></body></html>
