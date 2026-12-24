@@ -68,7 +68,7 @@ if(x==='week')off=+i;
 else if(x==='d-'||x==='d+')sel=iso(add(at(sel),x==='d+'?1:-1));
 else if(x==='m-'||x==='m+'){const d=at(sel);d.setDate(1);d.setMonth(d.getMonth()+(x==='m+'?1:-1));sel=iso(d)}
 else if(x==='pick')sel=i;
-else if(x==='madd'){if(!V('fn')||!N('fg'))return alert('Indiquez un nom et une quantité.');const o={n:V('fn'),g:N('fg')};for(const m in MAC)o[m]=N('f_'+m);(S.meals[sel]||=[]).push(o)}
+else if(x==='madd'){if(!V('fn')||!N('fg'))return alert('Indiquez un nom et une quantité.');const o={n:V('fn'),g:N('fg'),t:V('slot')};for(const m in MAC)o[m]=N('f_'+m);(S.meals[sel]||=[]).push(o)}
 else if(x==='mdel')S.meals[sel].splice(+i,1);
 else if(x==='badd'){const o={d:V('bd')||sel,w:N('w'),bf:N('bf')};POS.forEach(([k])=>o[k]=N(k));
 if(!o.bf&&o.waist>o.neck&&o.neck)o.bf=+(495/(1.0324-.19077*Math.log10(o.waist-o.neck)+.15456*Math.log10(S.h))-450).toFixed(1);
