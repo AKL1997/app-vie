@@ -62,7 +62,7 @@ const del=(a,f)=>{const i=a.findIndex(f);if(i>=0&&confirm('Supprimer ?'))a.splic
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const{x,i}=b.dataset;
 if(x==='search')return search();
 if(x==='choose'){const p=found[i];document.getElementById('fn').value=p.product_name||'';for(const m in OFF)document.getElementById('f_'+m).value=+p.nutriments?.[OFF[m]]||0;return document.getElementById('fg').focus()}
-if(x==='rest'){clearInterval(timer);const end=Date.now()+i*1000;timer=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000)),t=document.getElementById('tm');if(t){t.textContent=s?'Repos : '+s+' s':'Repos terminé';t.scrollIntoView({block:'nearest'})}if(!s)clearInterval(timer)},250);return}
+if(x==='rest')return chrono(+i);
 if(x==='ics')return ics(S.events.find(v=>v.id===i));
 if(x==='week')off=+i;
 else if(x==='d-'||x==='d+')sel=iso(add(at(sel),x==='d+'?1:-1));
